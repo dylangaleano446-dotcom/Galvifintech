@@ -153,6 +153,47 @@
         </table>
       </div>
     </article>
+    <!-- Consultas de clientes (UC11) -->
+    <section class="grid gap-4 lg:grid-cols-3 lg:items-start">
+      <article class="min-w-0 rounded-2xl bg-white p-5 shadow-sm lg:col-span-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-semibold">Consultas de clientes</h2>
+          <label class="text-sm">Estado
+            <select id="filtro-consultas" class="ml-2 rounded-lg border border-slate-300 px-2 py-1">
+              <option value="">Todas</option><option value="abierta">Abiertas</option>
+              <option value="en_curso">En curso</option><option value="resuelta">Resueltas</option>
+            </select>
+          </label>
+        </div>
+        <p id="resumen-consultas" class="mt-2 text-xs text-slate-500"></p>
+        <div class="mt-4 overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="text-left text-slate-500">
+              <tr><th class="py-1">Fecha</th><th>Empresa</th><th>Motivo</th><th>Estado</th><th></th></tr>
+            </thead>
+            <tbody id="tabla-consultas" class="divide-y"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="rounded-2xl bg-white p-5 shadow-sm">
+        <h2 class="font-semibold">Responder consulta</h2>
+        <p id="consulta-vacia" class="mt-4 text-sm text-slate-400">Elegí una consulta de la lista para responderla.</p>
+        <form id="form-respuesta" class="mt-4 hidden space-y-3 text-sm" novalidate>
+          <p id="consulta-datos" class="font-medium"></p>
+          <p id="consulta-mensaje" class="rounded-lg bg-slate-50 px-3 py-2 text-slate-600"></p>
+          <label class="block">Respuesta
+            <textarea name="respuesta" rows="4" maxlength="1000" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"></textarea>
+          </label>
+          <label class="block">Estado
+            <select name="estado" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2">
+              <option value="abierta">Abierta</option><option value="en_curso">En curso</option><option value="resuelta">Resuelta</option>
+            </select>
+          </label>
+          <button type="submit" class="w-full rounded-lg bg-blue-950 py-2.5 font-semibold text-white hover:bg-blue-900">Guardar respuesta</button>
+        </form>
+      </article>
+    </section>
   </main>
 
   <script src="js/api.js"></script>
