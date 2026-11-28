@@ -30,9 +30,11 @@ document.addEventListener('DOMContentLoaded', () => {
   $('btn-salir').addEventListener('click', () => Sesion.cerrar());
   $('btn-exportar').addEventListener('click', exportarCsv);
   $('form-transaccion').addEventListener('submit', guardarTransaccion);
+  $('form-consulta').addEventListener('submit', enviarConsulta);
 
   cargarTodo();
   mostrarAbono();
+  cargarConsultas();
 });
 
 // ---------------------------------------------------------------------
@@ -267,6 +269,76 @@ async function exportarCsv() {
       ? 'No se pudo conectar con el servicio de reportes. Verificá que Node esté encendido (npm start).'
       : err.message;
     mostrarMensaje(texto, 'error');
+  }
+}
+
+// ---------------------------------------------------------------------
+// Atencion al cliente (UC10): enviar una consulta y ver las respuestas
+// ---------------------------------------------------------------------
+const MOTIVOS = { pago: 'Pago o abono', acceso: 'Acceso a mi cuenta', error: 'Error del sistema', otra: 'Otra consulta' };
+const ESTADOS_CONSULTA = {
+  abierta:  ['Abierta',  'bg-red-50 text-red-600'],
+  en_curso: ['En curso', 'bg-blue-50 text-blue-700'],
+  resuelta: ['Resuelta', 'bg-slate-100 text-slate-600'],
+};
+
+async function cargarConsultas() {
+  const lista = $('lista-consultas');
+  try {
+    const datos = await api('/consultas');
+    lista.replaceChildren();
+    if (datos.consultas.length === 0) {
+      const vacio = document.createElement('li');
+      vacio.className = 'text-slate-400';
+      vacio.textContent = 'Todavía no enviaste consultas.';
+      lista.append(vacio);
+      return;
+    }
+    datos.consultas.forEach((c) => {
+      const li = document.createElement('li');
+      li.className = 'rounded-lg border border-slate-200 p-3';
+
+      const cabecera = document.createElement('div');
+      cabecera.className = 'flex flex-wrap items-center justify-between gap-2';
+      const titulo = document.createElement('span');
+      titulo.className = 'font-medium';
+      titulo.textContent = '#' + (c.id) + ' · ' + (MOTIVOS[c.motivo] || c.motivo) + ' · ' + (formatoFecha(c.creado_en));
+      const [texto, clases] = ESTADOS_CONSULTA[c.estado] || [c.estado, 'bg-slate-100 text-slate-600'];
+      const estado = document.createElement('span');
+      estado.className = 'rounded-full px-2 py-0.5 text-xs ' + clases;
+      estado.textContent = texto;
+      cabecera.append(titulo, estado);
+
+      const mensaje = document.createElement('p');
+      mensaje.className = 'mt-2 text-slate-600';
+      mensaje.textContent = c.mensaje;
+      li.append(cabecera, mensaje);
+
+      if (c.respuesta) {
+        const respuesta = document.createElement('p');
+        respuesta.className = 'mt-2 rounded-lg bg-blue-50 px-3 py-2 text-blue-900';
+        respuesta.textContent = 'Respuesta de GalviFintech: ' + (c.respuesta);
+        li.append(respuesta);
+      }
+      lista.append(li);
+    });
+  } catch (err) {
+    // Si falla, el resto del panel sigue funcionando
+  }
+}
+
+async function enviarConsulta(e) {
+  e.preventDefault();
+  const form = e.target;
+  const cuerpo = { motivo: form.motivo.value, mensaje: form.mensaje.value.trim() };
+  try {
+    await api('/consultas', { method: 'POST', body: cuerpo });
+    form.reset();
+    mostrarMensaje('Consulta enviada. Te vamos a responder en horario de atención.', 'ok');
+    cargarConsultas();
+  } catch (err) {
+    const detalle = Object.values(err.detalles || {}).join(' ');
+    mostrarMensaje(detalle ? (err.message) + '. ' + (detalle) : err.message, 'error');
   }
 }
 
