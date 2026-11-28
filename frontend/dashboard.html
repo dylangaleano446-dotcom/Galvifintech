@@ -131,6 +131,29 @@
         </div>
       </article>
     </section>
+    <!-- Atencion al cliente (UC10) -->
+    <section id="atencion" class="grid gap-4 lg:grid-cols-3 lg:items-start">
+      <article class="rounded-2xl bg-white p-5 shadow-sm">
+        <h2 class="font-semibold">Atención al cliente</h2>
+        <form id="form-consulta" class="mt-4 space-y-3 text-sm" novalidate>
+          <label class="block">Motivo
+            <select name="motivo" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2">
+              <option value="pago">Pago o abono</option><option value="acceso">Acceso a mi cuenta</option>
+              <option value="error">Error del sistema</option><option value="otra">Otra consulta</option>
+            </select>
+          </label>
+          <label class="block">Mensaje
+            <textarea name="mensaje" rows="4" required maxlength="1000" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"></textarea>
+          </label>
+          <button type="submit" class="w-full rounded-lg bg-blue-950 py-2.5 font-semibold text-white hover:bg-blue-900">Enviar consulta</button>
+          <p class="text-xs text-slate-400">También podés llamarnos al +54 11 4000-0000 o escribir a contacto@galvifintech.com (lunes a viernes de 9 a 18 h).</p>
+        </form>
+      </article>
+      <article class="min-w-0 rounded-2xl bg-white p-5 shadow-sm lg:col-span-2">
+        <h2 class="font-semibold">Mis consultas</h2>
+        <ul id="lista-consultas" class="mt-4 space-y-3 text-sm"></ul>
+      </article>
+    </section>
   </main>
 
   <script src="js/api.js"></script>
