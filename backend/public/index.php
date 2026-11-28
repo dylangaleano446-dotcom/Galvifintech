@@ -9,6 +9,7 @@ declare(strict_types=1);
 use App\Config\Database;
 use App\Controllers\AdminController;
 use App\Controllers\AuthController;
+use App\Controllers\ConsultaController;
 use App\Controllers\DashboardController;
 use App\Controllers\PresupuestoController;
 use App\Controllers\TransaccionController;
@@ -20,11 +21,11 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Factory\AppFactory;
 use Slim\Routing\RouteCollectorProxy;
 
-require __DIR__. '/../vendor/autoload.php';
+require _DIR_. '/../vendor/autoload.php';
 
 date_default_timezone_set('America/Argentina/Buenos_Aires');
 
-$config = require __DIR__ . '/../src/Config/config.php';
+$config = require _DIR_ . '/../src/Config/config.php';
 $db     = Database::conectar($config['db']);
 
 // ---------------------------------------------------------------------
@@ -49,6 +50,7 @@ $transacciones = new TransaccionController($db);
 $dashboard     = new DashboardController($db);
 $presupuestos  = new PresupuestoController($db);
 $admin         = new AdminController($db);
+$consultas     = new ConsultaController($db);
 $requiereLogin = new AuthMiddleware($config['jwt'], $db); // tambien controla que el abono este al dia
 $soloStaff     = new SoloStaffMiddleware();
 
@@ -56,7 +58,7 @@ $soloStaff     = new SoloStaffMiddleware();
 // Rutas
 // ---------------------------------------------------------------------
 $app->group('/api', function (RouteCollectorProxy $api) use (
-    $auth, $transacciones, $dashboard, $presupuestos, $admin, $requiereLogin, $soloStaff
+    $auth, $transacciones, $dashboard, $presupuestos, $admin, $consultas, $requiereLogin, $soloStaff
 ) {
     // Estado de la API (sirve para comprobar que Apache + Slim funcionan)
     $api->get('/health', function (Request $req, Response $res) {
@@ -69,7 +71,7 @@ $app->group('/api', function (RouteCollectorProxy $api) use (
     $api->post('/auth/login',    [$auth, 'login']);
 
     // Rutas privadas: requieren token JWT
-    $api->group('', function (RouteCollectorProxy $privado) use ($auth, $transacciones, $dashboard, $presupuestos) {
+    $api->group('', function (RouteCollectorProxy $privado) use ($auth, $transacciones, $dashboard, $presupuestos, $consultas) {
         $privado->get('/auth/me', [$auth, 'me']);
 
         $privado->get('/transacciones',                 [$transacciones, 'listar']);
@@ -81,15 +83,23 @@ $app->group('/api', function (RouteCollectorProxy $api) use (
 
         $privado->get('/presupuestos',                  [$presupuestos, 'listar']);
         $privado->post('/presupuestos',                 [$presupuestos, 'guardar']);
+
+        // Atencion al cliente (UC10)
+        $privado->get('/consultas',                     [$consultas, 'listarPropias']);
+        $privado->post('/consultas',                    [$consultas, 'crear']);
     })->add($requiereLogin);
 
     // Panel de administracion: solo personal de GalviFintech (rol staff)
     // Slim ejecuta primero el ultimo middleware agregado: login -> staff -> ruta
-    $api->group('/admin', function (RouteCollectorProxy $adm) use ($admin) {
+    $api->group('/admin', function (RouteCollectorProxy $adm) use ($admin, $consultas) {
         $adm->get('/clientes',  [$admin, 'clientes']);
         $adm->post('/clientes', [$admin, 'crearCliente']);
         $adm->get('/pagos',     [$admin, 'pagos']);
         $adm->post('/pagos',    [$admin, 'registrarPago']);
+
+        // Atencion al cliente (UC11)
+        $adm->get('/consultas',                  [$consultas, 'adminListar']);
+        $adm->put('/consultas/{id:[0-9]+}',      [$consultas, 'adminResponder']);
     })->add($soloStaff)->add($requiereLogin);
 });
 
