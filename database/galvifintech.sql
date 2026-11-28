@@ -102,6 +102,29 @@ CREATE TABLE IF NOT EXISTS pagos (
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
+-- Tabla: consultas  (atencion al cliente: el cliente escribe, el personal responde)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS consultas (
+  id              INT UNSIGNED  NOT NULL AUTO_INCREMENT,
+  usuario_id      INT UNSIGNED  NOT NULL,
+  motivo          ENUM('pago','acceso','error','otra') NOT NULL,
+  mensaje         TEXT          NOT NULL,
+  estado          ENUM('abierta','en_curso','resuelta') NOT NULL DEFAULT 'abierta',
+  respuesta       TEXT          NULL,
+  atendido_por    INT UNSIGNED  NULL,
+  creado_en       DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  actualizado_en  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP
+                                ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT pk_consultas PRIMARY KEY (id),
+  CONSTRAINT fk_consultas_usuario FOREIGN KEY (usuario_id)
+    REFERENCES usuarios (id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_consultas_atendido_por FOREIGN KEY (atendido_por)
+    REFERENCES usuarios (id) ON DELETE SET NULL ON UPDATE CASCADE,
+  INDEX idx_consultas_usuario (usuario_id, creado_en),
+  INDEX idx_consultas_estado (estado, creado_en)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------
 -- Datos de demostracion (claves: Demo1234!, Moroso1234! y Admin1234!)
 -- ---------------------------------------------------------------------
 -- Las fechas del abono se calculan desde el dia en que se importa el script,
@@ -140,3 +163,9 @@ INSERT INTO presupuestos (usuario_id, categoria, monto_limite, anio, mes) VALUES
 (1,'Sueldos',     550000.00,2026,10),
 (1,'Servicios',   100000.00,2026,10),
 (1,'Impuestos',   150000.00,2026,10);
+
+INSERT INTO consultas (usuario_id, motivo, mensaje, estado, respuesta, atendido_por, creado_en) VALUES
+(1, 'pago', 'Hice la transferencia del abono y quiero confirmar que ya esta registrada.', 'resuelta',
+ 'Confirmado: el pago TRF-0001 esta registrado y su abono figura vigente.', 3, DATE_SUB(NOW(), INTERVAL 3 DAY)),
+(1, 'error', 'El grafico de gastos por categoria no muestra los gastos de servicios.', 'abierta',
+ NULL, NULL, DATE_SUB(NOW(), INTERVAL 1 DAY));
