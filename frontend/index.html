@@ -21,6 +21,7 @@
         <li><a href="#servicios" class="hover:text-blue-950">Servicios</a></li>
         <li><a href="#planes" class="hover:text-blue-950">Planes</a></li>
         <li><a href="#cotizador" class="hover:text-blue-950">Cotizar</a></li>
+        <li><a href="#contacto" class="hover:text-blue-950">Contacto</a></li>
       </ul>
       <a href="login.html" class="rounded-lg bg-slate-900 px-4 py-2 text-sm text-white hover:bg-slate-700">Ingresar al Portal</a>
     </nav>
@@ -111,6 +112,17 @@
           </fieldset>
           <button class="rounded-lg bg-white text-blue-950 px-5 py-2.5 font-semibold hover:bg-slate-200">Calcular</button>
         </form>
+
+        <!-- Medios de pago aceptados -->
+        <div class="mt-8">
+          <p class="text-sm text-blue-200">Medios de pago aceptados</p>
+          <div class="mt-2 flex flex-wrap gap-2 text-slate-700">
+            <span class="flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-xs"><img src="img/pago-transferencia.svg" alt="" class="h-6 w-6" width="24" height="24">Transferencia bancaria</span>
+            <span class="flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-xs"><img src="img/pago-mercadopago.svg" alt="" class="h-6 w-6" width="24" height="24">Mercado Pago</span>
+            <span class="flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-xs"><img src="img/pago-efectivo.svg" alt="" class="h-6 w-6" width="24" height="24">Efectivo en oficina</span>
+          </div>
+          <p class="mt-2 text-xs text-blue-300">El pago se acredita al registrarlo el equipo de GalviFintech: tu cuenta queda activa en el momento.</p>
+        </div>
       </div>
       <div id="resultado-cotizacion" class="rounded-2xl bg-white text-slate-800 p-6 text-sm">
         <p class="text-slate-400">Completá el formulario y presioná Calcular.</p>
@@ -118,8 +130,48 @@
     </div>
   </section>
 
-  <footer class="text-center text-xs text-slate-400 py-8">
-    © 2026 GalviFintech · Proyecto Final 7° Año E.E.S.T. N°4 · Dylan Galeano
+  <!-- Contacto y oficinas -->
+  <section id="contacto" class="max-w-6xl mx-auto px-4 py-16">
+    <h2 class="text-3xl font-bold text-center">Contacto y oficinas</h2>
+    <p class="text-center text-slate-500 mt-2 text-sm">Atención personalizada de lunes a viernes de 9 a 18 h.</p>
+    <div class="mt-10 grid md:grid-cols-2 gap-8 items-start">
+      <div class="space-y-4 text-sm">
+        <article class="rounded-2xl border p-5"><h3 class="font-semibold text-blue-950">Teléfono de contacto</h3>
+          <p class="mt-1 text-slate-600"><a href="tel:+541140000000" class="hover:underline">+54 11 4000-0000</a></p></article>
+        <article class="rounded-2xl border p-5"><h3 class="font-semibold text-blue-950">Correo electrónico</h3>
+          <p class="mt-1 text-slate-600"><a href="mailto:contacto@galvifintech.com" class="hover:underline">contacto@galvifintech.com</a></p></article>
+        <article class="rounded-2xl border p-5"><h3 class="font-semibold text-blue-950">Oficina central</h3>
+          <p class="mt-1 text-slate-600">Av. Corrientes 1234, piso 5, Ciudad Autónoma de Buenos Aires.</p>
+          <p class="mt-1 text-slate-500">Atención presencial y pago en efectivo, de lunes a viernes de 9 a 18 h.</p></article>
+        <article class="rounded-2xl border p-5"><h3 class="font-semibold text-blue-950">Si ya sos cliente</h3>
+          <p class="mt-1 text-slate-600">Escribinos desde la sección Atención al cliente de tu portal y te respondemos en horario de atención.
+            <a href="login.html" class="font-medium text-blue-950 underline">Ingresar al Portal</a></p></article>
+      </div>
+      <div class="overflow-hidden rounded-2xl border">
+        <iframe title="Mapa de la oficina central de GalviFintech" class="h-80 w-full" loading="lazy"
+                src="https://www.openstreetmap.org/export/embed.html?bbox=-58.3856%2C-34.6077%2C-58.3776%2C-34.5997&amp;layer=mapnik&amp;marker=-34.6037%2C-58.3816"></iframe>
+        <p class="p-3 text-xs text-slate-500">Ubicación de referencia en el centro de Buenos Aires.
+          <a class="underline" href="https://www.openstreetmap.org/?mlat=-34.6037&amp;mlon=-58.3816#map=16/-34.6037/-58.3816" target="_blank" rel="noopener">Ver mapa más grande</a></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="border-t bg-slate-50">
+    <div class="max-w-6xl mx-auto px-4 py-8 grid sm:grid-cols-2 gap-6 text-xs text-slate-500">
+      <div>
+        <p class="font-semibold text-slate-700">Medios de pago</p>
+        <div class="mt-2 flex flex-wrap gap-2 text-slate-700">
+          <span class="flex items-center gap-2 rounded-lg bg-white border px-3 py-2 text-xs"><img src="img/pago-transferencia.svg" alt="" class="h-6 w-6" width="24" height="24">Transferencia bancaria</span>
+          <span class="flex items-center gap-2 rounded-lg bg-white border px-3 py-2 text-xs"><img src="img/pago-mercadopago.svg" alt="" class="h-6 w-6" width="24" height="24">Mercado Pago</span>
+          <span class="flex items-center gap-2 rounded-lg bg-white border px-3 py-2 text-xs"><img src="img/pago-efectivo.svg" alt="" class="h-6 w-6" width="24" height="24">Efectivo en oficina</span>
+        </div>
+      </div>
+      <div>
+        <p class="font-semibold text-slate-700">Contacto</p>
+        <p class="mt-2">Tel. +54 11 4000-0000 · contacto@galvifintech.com<br>Av. Corrientes 1234, piso 5, CABA · Lunes a viernes de 9 a 18 h</p>
+      </div>
+    </div>
+    <p class="text-center text-xs text-slate-400 pb-8">© 2026 GalviFintech · Proyecto Final 7° Año E.E.S.T. N°4 · Dylan Galeano</p>
   </footer>
 
   <script src="js/api.js"></script>
@@ -136,18 +188,18 @@
       const caja = document.getElementById('resultado-cotizacion');
       try {
         const c = await api('/cotizaciones', { method: 'POST', body: pedido, base: API_NODE_URL });
-        const usd = (v) => `USD ${v.toLocaleString('es-AR', { minimumFractionDigits: 2 })}`;
+        const usd = (v) => USD ${v.toLocaleString('es-AR', { minimumFractionDigits: 2 })};
         caja.innerHTML = '';
         const titulo = document.createElement('h3');
         titulo.className = 'text-lg font-semibold';
-        titulo.textContent = `Plan ${c.plan} · ${c.usuarios} usuario/s · ${c.meses} mes/es`;
+        titulo.textContent = Plan ${c.plan} · ${c.usuarios} usuario/s · ${c.meses} mes/es;
         const tabla = document.createElement('table');
         tabla.className = 'mt-4 w-full';
         const filas = [
           ...c.detalle_mensual.map((d) => [d.concepto, usd(d.importe)]),
           ['Subtotal mensual', usd(c.subtotal_mensual)],
-          [`Subtotal ${c.meses} mes/es`, usd(c.subtotal_periodo)],
-          ['Descuento', `− ${usd(c.descuento)}`],
+          [Subtotal ${c.meses} mes/es, usd(c.subtotal_periodo)],
+          ['Descuento', − ${usd(c.descuento)}],
           ['IVA 21%', usd(c.iva)],
           ['TOTAL', usd(c.total)],
         ];
@@ -161,7 +213,7 @@
         });
         const nota = document.createElement('p');
         nota.className = 'mt-4 text-xs text-slate-400';
-        nota.textContent = `Cotización válida por ${c.validez_dias} días.`;
+        nota.textContent = Cotización válida por ${c.validez_dias} días.;
         caja.append(titulo, tabla, nota);
       } catch (err) {
         caja.textContent = err.message;
