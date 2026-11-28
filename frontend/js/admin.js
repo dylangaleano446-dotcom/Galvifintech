@@ -33,13 +33,15 @@ document.addEventListener('DOMContentLoaded', () => {
   formPago.meses.addEventListener('change', sugerirMonto);
 
   $('form-cliente').addEventListener('submit', crearCliente);
+  $('filtro-consultas').addEventListener('change', cargarConsultas);
+  $('form-respuesta').addEventListener('submit', guardarRespuesta);
 
   cargarTodo();
 });
 
 async function cargarTodo(seleccionarId = null) {
   try {
-    await Promise.all([cargarClientes(seleccionarId), cargarPagos()]);
+    await Promise.all([cargarClientes(seleccionarId), cargarPagos(), cargarConsultas()]);
   } catch (err) {
     mostrarMensaje(err.message, 'error');
   }
@@ -186,6 +188,97 @@ async function cargarPagos() {
     });
     tbody.append(fila);
   });
+}
+
+// ---------------------------------------------------------------------
+// Consultas de clientes (UC11): bandeja y respuesta
+// ---------------------------------------------------------------------
+const MOTIVOS = { pago: 'Pago o abono', acceso: 'Acceso a la cuenta', error: 'Error del sistema', otra: 'Otra consulta' };
+const ESTADOS_CONSULTA = {
+  abierta:  ['Abierta',  'bg-red-50 text-red-600'],
+  en_curso: ['En curso', 'bg-blue-50 text-blue-700'],
+  resuelta: ['Resuelta', 'bg-slate-100 text-slate-600'],
+};
+let consultas = [];
+let consultaActual = null;
+
+async function cargarConsultas() {
+  const estado = $('filtro-consultas').value;
+  let datos;
+  try {
+    datos = await api('/admin/consultas' + (estado ? '?estado=' + encodeURIComponent(estado) : ''));
+  } catch (err) {
+    mostrarMensaje('No se pudieron cargar las consultas: ' + (err.message) + ' (si la base ya estaba importada, falta correr database/migracion_consultas.sql).', 'error');
+    return;
+  }
+  consultas = datos.consultas;
+  $('resumen-consultas').textContent = 'Abiertas: ' + (datos.resumen.abierta) + ' · En curso: ' + (datos.resumen.en_curso) + ' · Resueltas: ' + (datos.resumen.resuelta);
+
+  const tbody = $('tabla-consultas');
+  tbody.replaceChildren();
+  if (consultas.length === 0) {
+    const fila = tbody.insertRow();
+    const td = fila.insertCell();
+    td.colSpan = 5;
+    td.className = 'py-3 text-slate-400';
+    td.textContent = 'No hay consultas para mostrar.';
+    return;
+  }
+  consultas.forEach((c) => {
+    const fila = tbody.insertRow();
+    [formatoFecha(c.creado_en), c.empresa, MOTIVOS[c.motivo] || c.motivo].forEach((texto, i) => {
+      const td = fila.insertCell();
+      td.className = 'py-2 ' + (i === 0 ? 'whitespace-nowrap' : '');
+      td.textContent = texto;
+    });
+    const [texto, clases] = ESTADOS_CONSULTA[c.estado] || [c.estado, 'bg-slate-100 text-slate-600'];
+    const chip = document.createElement('span');
+    chip.className = 'rounded-full px-2 py-0.5 text-xs ' + clases;
+    chip.textContent = texto;
+    fila.insertCell().append(chip);
+
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'rounded-lg border border-slate-300 px-3 py-1 text-xs hover:bg-slate-50';
+    boton.textContent = 'Responder';
+    boton.addEventListener('click', () => elegirConsulta(c.id));
+    const tdBoton = fila.insertCell();
+    tdBoton.className = 'text-right';
+    tdBoton.append(boton);
+  });
+}
+
+function elegirConsulta(id) {
+  const c = consultas.find((x) => x.id === id);
+  if (!c) return;
+  consultaActual = id;
+  const form = $('form-respuesta');
+  $('consulta-vacia').classList.add('hidden');
+  form.classList.remove('hidden');
+  $('consulta-datos').textContent = '#' + (c.id) + ' · ' + (c.empresa) + ' · ' + (MOTIVOS[c.motivo] || c.motivo);
+  $('consulta-mensaje').textContent = c.mensaje;
+  form.respuesta.value = c.respuesta || '';
+  form.estado.value = c.estado === 'abierta' ? 'en_curso' : c.estado;
+}
+
+async function guardarRespuesta(e) {
+  e.preventDefault();
+  if (consultaActual === null) return;
+  const form = e.target;
+  try {
+    await api('/admin/consultas/' + (consultaActual), {
+      method: 'PUT',
+      body: { respuesta: form.respuesta.value.trim(), estado: form.estado.value },
+    });
+    mostrarMensaje('Consulta actualizada.', 'ok');
+    consultaActual = null;
+    form.classList.add('hidden');
+    $('consulta-vacia').classList.remove('hidden');
+    await cargarConsultas();
+  } catch (err) {
+    const detalle = Object.values(err.detalles || {}).join(' ');
+    mostrarMensaje(detalle ? (err.message) + '. ' + (detalle) : err.message, 'error');
+  }
 }
 
 // ---------------------------------------------------------------------
