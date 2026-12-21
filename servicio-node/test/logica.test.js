@@ -1,7 +1,4 @@
-/**
- * Pruebas de la logica del servicio Node (sin base de datos ni servidor).
- * Ejecutar con:  node --test
- */
+
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { cotizar } = require('../src/logica/cotizador');
