@@ -1,9 +1,5 @@
 <?php
-/**
- * GalviFintech Portal - API REST
- * Punto de entrada unico (front controller) de Slim Framework 4.
- * El cotizador y los reportes CSV los atiende el servicio Node.js (carpeta servicio-node).
- */
+
 declare(strict_types=1);
 
 use App\Config\Database;
