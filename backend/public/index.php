@@ -24,9 +24,6 @@ date_default_timezone_set('America/Argentina/Buenos_Aires');
 $config = require _DIR_ . '/../src/Config/config.php';
 $db     = Database::conectar($config['db']);
 
-// ---------------------------------------------------------------------
-// Aplicacion y middlewares globales
-// ---------------------------------------------------------------------
 $app = AppFactory::create();
 $app->setBasePath($config['app']['base_path']);
 
@@ -38,9 +35,7 @@ $errores->getDefaultErrorHandler()->forceContentType('application/json');
 
 $app->add(new CorsMiddleware($config['app']['cors_origin'])); // se agrega al final: se ejecuta primero
 
-// ---------------------------------------------------------------------
-// Controladores (se crean una vez y reciben la conexion PDO)
-// ---------------------------------------------------------------------
+
 $auth          = new AuthController($db, $config['jwt']);
 $transacciones = new TransaccionController($db);
 $dashboard     = new DashboardController($db);
@@ -50,9 +45,7 @@ $consultas     = new ConsultaController($db);
 $requiereLogin = new AuthMiddleware($config['jwt'], $db); // tambien controla que el abono este al dia
 $soloStaff     = new SoloStaffMiddleware();
 
-// ---------------------------------------------------------------------
-// Rutas
-// ---------------------------------------------------------------------
+
 $app->group('/api', function (RouteCollectorProxy $api) use (
     $auth, $transacciones, $dashboard, $presupuestos, $admin, $consultas, $requiereLogin, $soloStaff
 ) {
