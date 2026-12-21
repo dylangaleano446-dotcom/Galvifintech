@@ -10,10 +10,7 @@ use PDO;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
-/**
- * UC01 - Registro, inicio de sesion y datos del usuario autenticado.
- * Las cuentas sin abono pagado no pueden iniciar sesion.
- */
+
 final class AuthController extends BaseController
 {
     private const MAX_INTENTOS     = 5;   // intentos fallidos antes de bloquear
