@@ -11,7 +11,6 @@ use Psr\Http\Message\ServerRequestInterface as Request;
  */
 final class PresupuestoController extends BaseController
 {
-    /** GET /api/presupuestos?anio=&mes= */
     public function listar(Request $req, Response $res): Response
     {
         $q = $req->getQueryParams();
